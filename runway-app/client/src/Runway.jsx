@@ -48,7 +48,7 @@ function useFeet(looks) {
   return feet;
 }
 
-export function Runway({ catalog }) {
+export function Runway({ catalog, initialLook = 0 }) {
   const { looks, items } = catalog;
   const byId = useMemo(() => Object.fromEntries(items.map(i => [i.id, i])), [items]);
   const n = looks.length;
@@ -56,7 +56,7 @@ export function Runway({ catalog }) {
   const phone = useMedia(PHONE_MQ);
   const fine = useMedia('(hover: hover) and (pointer: fine)');
 
-  const [pos, setPos] = useState(0); // continuous ring position; the look is pos mod n
+  const [pos, setPos] = useState(initialLook); // continuous ring position; the look is pos mod n
   const index = mod(pos, n);
   const [ring] = useState(() => {
     const r = new Ring({
@@ -64,6 +64,7 @@ export function Runway({ catalog }) {
       onRelease: T => setPos(T),
       onStep: d => { const T = Math.round(r.target) + d; r.setTarget(T); setPos(T); },
     });
+    r.target = initialLook;
     return r;
   });
   const N = ring.N;

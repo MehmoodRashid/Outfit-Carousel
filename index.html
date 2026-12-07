@@ -325,7 +325,7 @@ runway-section{
   .brand img{width:48px;height:17px}
   .site-header nav{gap:14px;font-size:11px}
   .site-header nav a{padding:15px 0}
-  .site-header nav a:nth-child(2),.site-header nav a:nth-child(3){display:none}
+  .site-header nav{min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
   #open-bag{margin-left:8px}
   runway-section{--rw-h:var(--rw-h-m);--rw-sub:var(--rw-sub-m);--rw-label:var(--rw-label-m);--rw-chip:var(--rw-chip-m);--rw-ph:var(--rw-ph-m);--rw-pt-size:var(--rw-pt-size-m);--rw-price:var(--rw-price-m);--rw-opt:var(--rw-opt-m);--rw-total:var(--rw-total-m);--rw-thumb:var(--rw-thumb-m);--rw-panel-pad:20px}
   .rw__grid{display:flex;flex-direction:column;position:relative;overflow:hidden}
@@ -413,7 +413,7 @@ runway-section{
 <body>
 <header class="site-header shopify-section-group-header-group">
 <a href="./" class="brand" aria-label="Runway home"><img src="https://reel-ref-try-the-look.vercel.app/assets/nike-logo.svg" width="68" height="24" alt="Nike"></a>
-<nav aria-label="Main navigation"><a href="./">Home</a><a href="https://nike-makknzjs.myshopify.com/pages/nike-orbit" target="_blank" rel="noopener noreferrer">Nike Orbit</a><a href="https://nike-makknzjs.myshopify.com/pages/scene-rail" target="_blank" rel="noopener noreferrer">Hand Rail Pro</a><a href="./" aria-current="page">Runway</a></nav>
+<nav aria-label="Main navigation"><a href="https://nike-makknzjs.myshopify.com/collections/all" target="_blank" rel="noopener noreferrer">Shop</a><a href="https://nike-makknzjs.myshopify.com/collections" target="_blank" rel="noopener noreferrer">Collections</a><a href="https://nike-makknzjs.myshopify.com/blogs/news" target="_blank" rel="noopener noreferrer">Blog</a><a href="https://nike-makknzjs.myshopify.com/pages/about-us" target="_blank" rel="noopener noreferrer">About us</a><a href="https://nike-makknzjs.myshopify.com/pages/contact" target="_blank" rel="noopener noreferrer">Contact us</a></nav>
 <button type="button" id="open-bag" aria-label="Open styling bag"><svg width="22" height="24" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 8h16l1 16H3L4 8zM8 8V6a4 4 0 0 1 8 0v2"/></svg><span data-cart-count>0</span></button>
 </header>
 <main>

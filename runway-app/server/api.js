@@ -28,6 +28,17 @@ async function readJson(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new bag.BagError('Invalid JSON.'); }
 }
 
+const TOPICS = ['General question', 'Styling help', 'Press', 'Partnerships'];
+export function validateContact(b) {
+  const str = v => (typeof v === 'string' ? v.trim() : '');
+  const c = { name: str(b?.name), email: str(b?.email), topic: str(b?.topic), message: str(b?.message) };
+  if (!c.name || c.name.length > 100) throw new bag.BagError('Please enter your name.');
+  if (c.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) throw new bag.BagError('Please enter a valid email address.');
+  if (!TOPICS.includes(c.topic)) c.topic = TOPICS[0];
+  if (c.message.length < 10 || c.message.length > 2000) throw new bag.BagError('Please write a message of 10 to 2000 characters.');
+  return c;
+}
+
 export async function handle(req, res) {
   const p = new URL(req.url, 'http://localhost').pathname;
   try {
@@ -41,12 +52,18 @@ export async function handle(req, res) {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="runway-outfit-shortlist.txt"', 'Cache-Control': 'no-store' });
       return res.end(bag.exportText(readBag(req)));
     }
+    if (req.method === 'POST' && p === '/api/contact') {
+      const c = validateContact(await readJson(req));
+      // shortcut: messages are only logged (no PII), not stored or emailed; wire up email/storage when needed
+      console.log(`contact: ${c.topic}, ${c.message.length} chars`);
+      return json(res, 200, { ok: true });
+    }
     const del = /^\/api\/bag\/(\d{1,16})$/.exec(p);
     if (req.method === 'DELETE' && del) return json(res, 200, writeBag(req, res, bag.remove(readBag(req), Number(del[1]))));
     return json(res, 404, { error: 'Not found' });
   } catch (err) {
     if (err instanceof bag.BagError) return json(res, 400, { error: err.message });
     console.error(err);
-    return json(res, 500, { error: 'Couldn’t add to bag. Please try again.' });
+    return json(res, 500, { error: p === '/api/contact' ? 'Couldn’t send your message. Please try again.' : 'Couldn’t add to bag. Please try again.' });
   }
 }

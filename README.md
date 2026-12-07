@@ -18,6 +18,7 @@ Built with **React** (Vite) on the front end and **Node.js** on the back end, de
 - **"In this look" panel.** Every piece has a thumbnail, price and size picker. On phones the picker opens as a bottom sheet.
 - **"Complete the look" bundle.** Shows the bundle price (10% off, display only). "Add full look to bag" asks for any sizes you haven't chosen; it never guesses one.
 - **Styling bag.** Lists the saved pieces with a subtotal, and you can download the shortlist as a `.txt` file. No payment or order is collected.
+- **More pages.** `/shop` lists all 8 pieces with size pickers, `/collections` shows the six looks (each opens on the runway at `/?look=N`), plus `/blog`, `/about` and a `/contact` form.
 - **Accessible.** Looks are announced to screen readers, the controls are labelled, focus is visible, and reduced-motion settings are respected.
 
 ## Tech stack
@@ -97,6 +98,7 @@ All endpoints return JSON unless noted otherwise.
 | `POST` | `/api/bag` | Add pieces. Body: `{ "items": [{ "id": <variantId>, "quantity": 1 }] }` |
 | `DELETE` | `/api/bag/:variantId` | Remove a piece |
 | `GET` | `/api/bag/export` | Download the shortlist as plain text |
+| `POST` | `/api/contact` | Contact form. Body: `{ name, email, topic, message }`. Validated and logged only; not stored or emailed |
 
 **How the bag is stored:** the bag lives in an HttpOnly cookie in the shopper's own browser, which lets the back end run on stateless serverless functions. The server re-checks the cookie on every request: unknown variants, bad quantities (allowed range 1–20) and anything past 50 entries are dropped. Invalid requests get `400` with a readable error message.
 
@@ -106,7 +108,7 @@ The app is deployed on Vercel from this repository:
 
 - **Root directory:** `runway-app`
 - **Build:** `npm run build`, output `client/dist`
-- **API:** `api/index.js`; `vercel.json` rewrites every `/api/*` request to it
+- **API:** `api/index.js`; `vercel.json` rewrites every `/api/*` request to it, and every other path to `index.html` so page URLs load directly
 
 Every push to `main` deploys to production automatically.
 
