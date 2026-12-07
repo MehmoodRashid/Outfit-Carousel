@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "runway", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8731"], "port": 8731 },
+    { "name": "runway-app", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "runway-app", "run", "dev"], "port": 8787 }
+  ]
+}
