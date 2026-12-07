@@ -98,7 +98,7 @@ All endpoints return JSON unless noted otherwise.
 | `POST` | `/api/bag` | Add pieces. Body: `{ "items": [{ "id": <variantId>, "quantity": 1 }] }` |
 | `DELETE` | `/api/bag/:variantId` | Remove a piece |
 | `GET` | `/api/bag/export` | Download the shortlist as plain text |
-| `POST` | `/api/contact` | Contact form. Body: `{ name, email, topic, message }`. Validated and logged only; not stored or emailed |
+| `POST` | `/api/contact` | Contact form. Body: `{ name, email, topic, message }`. Validated, then emailed via [Resend](https://resend.com) when configured (see below) |
 
 **How the bag is stored:** the bag lives in an HttpOnly cookie in the shopper's own browser, which lets the back end run on stateless serverless functions. The server re-checks the cookie on every request: unknown variants, bad quantities (allowed range 1–20) and anything past 50 entries are dropped. Invalid requests get `400` with a readable error message.
 
@@ -111,6 +111,18 @@ The app is deployed on Vercel from this repository:
 - **API:** `api/index.js`; `vercel.json` rewrites every `/api/*` request to it, and every other path to `index.html` so page URLs load directly
 
 Every push to `main` deploys to production automatically.
+
+### Contact form email
+
+Set these environment variables (Vercel → Project → Settings → Environment Variables, or your shell locally):
+
+| Variable | Value |
+| --- | --- |
+| `RESEND_API_KEY` | API key from your Resend account |
+| `CONTACT_TO` | Where messages go (comma-separate several) |
+| `CONTACT_FROM` | Optional. A sender on a domain you verified in Resend. Without it, Resend's test sender is used, which only delivers to your Resend account's own email |
+
+Without the key the form still works, but messages are not emailed.
 
 ## Notes
 

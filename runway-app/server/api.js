@@ -39,6 +39,32 @@ export function validateContact(b) {
   return c;
 }
 
+// Emails a contact message through Resend (https://resend.com). Needs RESEND_API_KEY and CONTACT_TO;
+// CONTACT_FROM is optional (defaults to Resend's test sender, which only delivers to your own Resend account email).
+export async function sendContact(c, env = process.env, f = fetch) {
+  if (!env.RESEND_API_KEY || !env.CONTACT_TO) {
+    console.warn('contact: RESEND_API_KEY / CONTACT_TO not set, message not emailed');
+    return false;
+  }
+  const r = await f('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: env.CONTACT_FROM || 'Runway <onboarding@resend.dev>',
+      to: env.CONTACT_TO.split(',').map(s => s.trim()),
+      reply_to: c.email,
+      subject: `[Runway] ${c.topic} from ${c.name.replace(/\s+/g, ' ')}`,
+      text: `Name: ${c.name}
+Email: ${c.email}
+Topic: ${c.topic}
+
+${c.message}`,
+    }),
+  });
+  if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text().catch(() => '')}`);
+  return true;
+}
+
 export async function handle(req, res) {
   const p = new URL(req.url, 'http://localhost').pathname;
   try {
@@ -54,7 +80,7 @@ export async function handle(req, res) {
     }
     if (req.method === 'POST' && p === '/api/contact') {
       const c = validateContact(await readJson(req));
-      // shortcut: messages are only logged (no PII), not stored or emailed; wire up email/storage when needed
+      await sendContact(c);
       console.log(`contact: ${c.topic}, ${c.message.length} chars`);
       return json(res, 200, { ok: true });
     }
